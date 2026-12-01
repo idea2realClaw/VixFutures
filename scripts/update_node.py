@@ -90,6 +90,17 @@ def main():
     log('DATA_OK dates=%d first=%s last=%s' % (len(dates), dates[0], dates[-1]))
 
     html, generated_at = build_static.render_snapshot(dates, curves)
+
+    # Borameter 复刻恐慌综合指数：生成端注入（幂等），随每日数据自动更新。
+    # 方案 A —— 在写盘前注入到 HTML 字符串，不依赖输出文件路径。
+    try:
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        from inject_borameter import inject_borameter
+        html = inject_borameter(html)
+        log('BORAMETER_INJECTED')
+    except Exception as _e:
+        log('BORAMETER_SKIP ' + repr(_e))
+
     if args.dry_run:
         out_path = os.path.join(ROOT, 'dist', 'vixfutures_dryrun.html')
     else:
